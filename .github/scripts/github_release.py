@@ -22,7 +22,7 @@ parser.add_argument('action')
 parser.add_argument('artifact', nargs='+')
 
 def getReleaseByTag(owner, repo, tag):
-    releaseInfo = requests.get(f"{apiHost}/repos/{owner}/{repo}/releases/tags/{tag}")
+    releaseInfo = requests.get(f"{apiHost}/repos/{owner}/{repo}/releases/tags/{tag}", timeout=60)
 
     if releaseInfo.status_code == 404:
         return None
@@ -48,7 +48,7 @@ def uploadArtifact(artifactPath, uploadUrl):
     with open(artifactPath, 'rb') as f:
         data = f.read()
 
-        resp = requests.post(uploadUrl, headers=uploadHeader, data=data)
+        resp = requests.post(uploadUrl, headers=uploadHeader, data=data, timeout=60)
         if resp.status_code != 201:
             print(resp.status_code)
             print(resp.json())
@@ -64,7 +64,7 @@ def createRelease(owner, repo, tag, release_name, body, prerelease):
         "prerelease": prerelease
     }
 
-    resp = requests.post(url, headers=authHeader, json=data)
+    resp = requests.post(url, headers=authHeader, json=data, timeout=60)
     if not resp.ok:
         # In our matrix publish example, it is possible for a race condition in happen when creating the release - so handle it by retrying to get the release
         releaseInfo = getReleaseByTag(owner, repo, tag)
@@ -86,7 +86,7 @@ def updateRelease(id, owner, repo, release_name, body, prerelease):
         "prerelease": prerelease
     }
 
-    resp = requests.patch(url, headers=authHeader, json=data)
+    resp = requests.patch(url, headers=authHeader, json=data, timeout=60)
     if not resp.ok:
         print(resp.status_code)
         print(resp.json())
@@ -119,7 +119,7 @@ def actionUpload(args):
 
 def deleteAsset(owner, repo, id):
     url = f"{apiHost}/repos/{owner}/{repo}/releases/assets/{id}"
-    resp = requests.delete(url, headers=authHeader)
+    resp = requests.delete(url, headers=authHeader, timeout=60)
     if not resp.ok:
         print(resp.status_code)
         print(resp.json())
