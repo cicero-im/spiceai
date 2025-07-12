@@ -1,6 +1,7 @@
 import os
 import argparse
 import requests
+from security import safe_requests
 
 apiHost = "https://api.github.com"
 token = os.getenv("GITHUB_TOKEN")
@@ -22,7 +23,7 @@ parser.add_argument('action')
 parser.add_argument('artifact', nargs='+')
 
 def getReleaseByTag(owner, repo, tag):
-    releaseInfo = requests.get(f"{apiHost}/repos/{owner}/{repo}/releases/tags/{tag}")
+    releaseInfo = safe_requests.get(f"{apiHost}/repos/{owner}/{repo}/releases/tags/{tag}")
 
     if releaseInfo.status_code == 404:
         return None
